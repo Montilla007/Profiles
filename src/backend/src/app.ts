@@ -1,8 +1,13 @@
+import "dotenv/config";
 import express from "express";
+import errorHandler from "./middleware/errorHandler.js";
+import notFoundHandler from "./middleware/notFoundHandler.js";
+import requestLogger from "./middleware/requestLogger.js";
+import profileRouter from "./routes/profileRoutes.js";
 
 const app = express();
 
-// Middleware
+app.use(requestLogger);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -13,5 +18,9 @@ app.get("/", (req, res) => {
     status: "success"
   });
 });
+
+app.use("/api/v1", profileRouter);
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

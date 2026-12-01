@@ -13,7 +13,7 @@
 ### Profile content from Google Sheets
 
 - **User need:** The owner needs to update public profile information without changing website code.
-- **Behavior:** The backend reads profile name, headline, photo URL, biography, skills, certificates, resume link, social links, and contact details from a Google Sheet, validates the values, and returns only public display fields.
+- **Behavior:** The backend reads non-empty key/value rows from the public `Profile` tab. `GET /api/v1/profile` returns all tab fields; `GET /api/v1/profile/website` validates and returns only supported website display fields.
 - **Acceptance expectations:** Backend access is read-only; malformed or unavailable Sheet data produces a predictable service response and does not expose credentials or internal details.
 
 ### Opted-in GitHub projects
@@ -24,7 +24,8 @@
 
 ### Public read API
 
-- `GET /api/v1/profile` returns public profile data (`200`) or a predictable `503` when no usable Sheet data is available.
+- `GET /api/v1/profile` returns all public key/value fields from the `Profile` tab (`200`) or a predictable `503` when no usable Sheet data is available.
+- `GET /api/v1/profile/website` returns validated website profile data (`200`) or a predictable `503` when no usable Sheet data is available.
 - `GET /api/v1/projects` returns opted-in projects (`200`) or a predictable upstream error when GitHub is unavailable and no usable cached result exists.
 - `GET /api/v1/projects/:repo` returns opted-in project detail (`200`), `404` for missing or non-opted-in repositories, or a predictable upstream error when required GitHub data is unavailable.
 - All routes are public, read-only JSON endpoints. Exact response fields and error JSON remain to be defined.

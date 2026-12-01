@@ -8,13 +8,27 @@ The React frontend requests public profile and project data from the TypeScript/
 
 ## Source layout
 
-The existing repository currently contains `static/` for the current portfolio and `backend/` for its existing server. The planned redevelopment has both frontend and backend applications and should use `src/frontend/` and `src/backend/`, following framework conventions within each. Do not move the existing folders as part of documentation-only work; implementation planning will account for the transition.
+The existing portfolio remains in `static/`. The redeveloped applications live under `src/frontend/` and `src/backend/`. The backend keeps HTTP routes, controllers, profile data parsing, and upstream Sheet access in separate modules:
+
+```text
+src/backend/src/
+  app.ts
+  server.ts
+  routes/
+  controllers/
+  models/
+  services/
+  middleware/
+  errors/
+```
+
+Routes map API paths to controllers; controllers shape successful HTTP responses; models normalize and validate website profile data; services fetch public Sheet rows through Apps Script. `GET /api/v1/profile` returns all non-empty rows from the public `Profile` tab, while `GET /api/v1/profile/website` returns only the website-supported fields. Controllers and services pass failures to the shared error middleware using typed HTTP errors. Middleware logs request IDs, duration, and status, and formats missing-route and unexpected-error responses. Keep private data out of the public Sheet tab.
 
 ## Data and request flows
 
 1. The browser requests profile or project data from the public versioned API.
 2. The backend obtains profile values from Google Sheets or project metadata and README content from GitHub.
-3. The backend validates Sheet values and returns only public fields. It includes project content only for repositories with the agreed marker.
+3. The backend returns public Sheet values through the profile API and validates the website-specific profile shape. It includes project content only for repositories with the agreed marker.
 4. README Markdown is rendered with sanitization; repository-relative image paths are resolved against that repository and unsafe schemes are rejected.
 5. The frontend displays a clear fallback when data cannot be loaded. The existing Formspree form continues to submit directly through its established integration.
 
@@ -22,7 +36,7 @@ The existing repository currently contains `static/` for the current portfolio a
 
 - React, TypeScript, Vite, and Tailwind CSS for the frontend.
 - Node.js, TypeScript, and Express 5 for the backend.
-- Google Sheets API with backend-only, read-only credentials.
+- Google Apps Script web app returning only public Google Sheets values as JSON.
 - GitHub public API for repository discovery and project content.
 - No separate database in the first version; Express serves the frontend build and API together.
 

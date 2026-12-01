@@ -31,11 +31,11 @@ These are outside the first version. See [DECISIONS.md](docs/DECISIONS.md) for a
 
 - Current desktop and mobile browsers.
 - Node.js for the web application.
-- A Google Sheet accessible to backend-only, read-only credentials.
+- A Google Apps Script web app that returns public profile data as JSON.
 - GitHub public API access for repositories under `Montilla007`.
 - Existing Formspree integration for contact submissions.
 
-The API routes are `GET /api/v1/profile`, `GET /api/v1/projects`, and `GET /api/v1/projects/:repo`. Responses are JSON. Successful reads return `200`; missing or non-opted-in repositories return `404`; unavailable upstream data returns a predictable service error when no usable cached data is available. Exact response fields, error shape, and caching behavior remain open. No public write routes or visitor accounts are planned.
+The API routes are `GET /api/v1/profile`, `GET /api/v1/profile/website`, `GET /api/v1/projects`, and `GET /api/v1/projects/:repo`. The profile route returns all key/value fields from the public `Profile` tab; the website route returns only the supported website fields. Responses are JSON. Successful reads return `200`; missing or non-opted-in repositories return `404`; unavailable upstream data returns a predictable service error when no usable cached data is available. No public write routes or visitor accounts are planned.
 
 ## Technology and architecture
 
@@ -51,11 +51,35 @@ Google and GitHub access stays on the backend. Sheet values are validated and fi
 
 Redevelopment setup and run commands have not been established. The existing repository contains the current portfolio; the new React/Vite and Express application setup will be documented here when implementation begins. Continue development in the existing [`Profiles` repository](https://github.com/Montilla007/Profiles); do not create a replacement repository.
 
+### Google Sheets profile backend
+
+The TypeScript backend can read public profile fields from the `Profile` sheet tab.
+
+1. Keep only public data in the `Profile` tab.
+2. In the Sheet, open **Extensions → Apps Script** and create a `doGet()` handler that returns non-empty rows from the tab as JSON.
+3. Deploy it as a web app that executes as you and is accessible to anyone. The endpoint is public, so only include public data in the tab.
+4. Copy `src/backend/.env.example` to `src/backend/.env` and set `GOOGLE_SHEETS_WEB_APP_URL` to the deployed URL ending in `/exec`.
+5. Use the following key/value layout on the `Profile` tab (column A is the field and column B is its value). The first API endpoint includes all non-empty key/value rows; the website endpoint filters to the listed supported fields:
+
+| field | value |
+| --- | --- |
+| name | Portfolio owner name |
+| headline | Public headline |
+| photoUrl | https://example.com/photo.jpg |
+| biography | Public biography |
+| skills | JavaScript, TypeScript, React |
+| certificates | Certificate One, Certificate Two |
+| resumeUrl | https://example.com/resume.pdf |
+| socialLinks | {"GitHub":"https://github.com/Montilla007"} |
+| contactDetails | {"email":"public@example.com"} |
+
+The backend fetches the JSON endpoint automatically when either profile route is requested. `GET /api/v1/profile` returns every non-empty key/value row, while `GET /api/v1/profile/website` returns only the supported fields shown above. Sheet edits are read from the endpoint without redeploying the Apps Script. Both routes return `503` with a predictable error shape when the endpoint or profile data is unavailable.
+
 ## Open questions
 
 1. What marker filename and format opts a repository in, and can it override project card fields?
 2. Should detail pages render each README in full or selected sections?
-3. What Sheet tabs and columns will represent each portfolio section, and how will read-only credentials be provisioned?
+3. What Sheet tabs and columns will represent each portfolio section, and which fields should the Apps Script expose?
 4. Where will profile and project images be hosted, and which URL formats will be accepted?
 5. What visual direction, deployment host/domain, and content refresh/cache interval should be used?
 
