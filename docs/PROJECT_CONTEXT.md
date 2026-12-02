@@ -21,4 +21,4 @@ Redevelop the existing personal portfolio as a responsive, data-driven website. 
 
 ## Current state
 
-The project plan is finalized and status is Planned. The existing repository has the current portfolio source. Redevelopment with the planned React/Vite frontend and Express backend has not started. Setup instructions and several integration details remain open; see `README.md`.
+Development has started in the existing repository. The Express backend and Google Sheets Apps Script integration are initialized, and a React/TypeScript/Vite/Tailwind scaffold now lives in `src/frontend/`. The visual design has not yet been implemented; `img/Portfolio page.png` is the initial reference. The frontend/backend deployment arrangement remains undecided.

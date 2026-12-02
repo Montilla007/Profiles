@@ -4,7 +4,7 @@
 
 Redevelop the existing personal portfolio as a responsive website for visitors, recruiters, and collaborators. Google Sheets will provide public profile content, while opted-in GitHub repositories will provide project details. This lets the owner update portfolio content in its source without routine website code changes.
 
-The development base is the existing public [`Montilla007/Profiles`](https://github.com/Montilla007/Profiles) repository. The project is planned; redevelopment has not started.
+The development base is the existing public [`Montilla007/Profiles`](https://github.com/Montilla007/Profiles) repository. The TypeScript backend and React/Vite frontend scaffold are initialized; implementation of the visual design is the next step.
 
 ## Features
 
@@ -49,7 +49,19 @@ Google and GitHub access stays on the backend. Sheet values are validated and fi
 
 ## Getting started
 
-Redevelopment setup and run commands have not been established. The existing repository contains the current portfolio; the new React/Vite and Express application setup will be documented here when implementation begins. Continue development in the existing [`Profiles` repository](https://github.com/Montilla007/Profiles); do not create a replacement repository.
+Continue development in the existing [`Profiles` repository](https://github.com/Montilla007/Profiles); do not create a replacement repository.
+
+### Frontend development
+
+The React, TypeScript, Vite, and Tailwind CSS scaffold is in `src/frontend/`. Start the Vite development server with:
+
+```sh
+cd src/frontend
+npm install
+npm run dev
+```
+
+Create a production build with `npm run build`. The screenshot in `img/Portfolio page.png` is the initial design reference; the scaffold still contains Vite's starter page.
 
 ### Google Sheets profile backend
 
