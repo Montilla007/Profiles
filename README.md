@@ -56,10 +56,11 @@ Redevelopment setup and run commands have not been established. The existing rep
 The TypeScript backend can read public profile fields from the `Profile` sheet tab.
 
 1. Keep only public data in the `Profile` tab.
-2. In the Sheet, open **Extensions → Apps Script** and create a `doGet()` handler that returns non-empty rows from the tab as JSON.
-3. Deploy it as a web app that executes as you and is accessible to anyone. The endpoint is public, so only include public data in the tab.
-4. Copy `src/backend/.env.example` to `src/backend/.env` and set `GOOGLE_SHEETS_WEB_APP_URL` to the deployed URL ending in `/exec`.
-5. Use the following key/value layout on the `Profile` tab (column A is the field and column B is its value). The first API endpoint includes all non-empty key/value rows; the website endpoint filters to the listed supported fields:
+2. In the Sheet, open **Extensions → Apps Script** and create a `doGet(e)` handler that verifies a token from `e.parameter.token`, then returns non-empty rows from the tab as JSON.
+3. Store the token in Apps Script **Project Settings → Script Properties** as `API_TOKEN`.
+4. Deploy the web app with **Execute as: Me** and **Who has access: Anyone**. The script must verify the token before returning data; keep only public data in the tab.
+5. Copy `src/backend/.env.example` to `src/backend/.env`. Set `GOOGLE_SHEETS_WEB_APP_URL` to the deployed URL ending in `/exec` and set `API_TOKEN` to the same value as the Apps Script property. In Vercel, add both as server environment variables; never expose `API_TOKEN` to the frontend.
+6. Use the following key/value layout on the `Profile` tab (column A is the field and column B is its value). The first API endpoint includes all non-empty key/value rows; the website endpoint filters to the listed supported fields:
 
 | field | value |
 | --- | --- |

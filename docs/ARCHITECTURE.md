@@ -22,7 +22,7 @@ src/backend/src/
   errors/
 ```
 
-Routes map API paths to controllers; controllers shape successful HTTP responses; models normalize and validate website profile data; services fetch public Sheet rows through Apps Script. `GET /api/v1/profile` returns all non-empty rows from the public `Profile` tab, while `GET /api/v1/profile/website` returns only the website-supported fields. Controllers and services pass failures to the shared error middleware using typed HTTP errors. Middleware logs request IDs, duration, and status, and formats missing-route and unexpected-error responses. Keep private data out of the public Sheet tab.
+Routes map API paths to controllers; controllers shape successful HTTP responses; models normalize and validate website profile data; services fetch public Sheet rows through token-checked Apps Script. `GET /api/v1/profile` returns all non-empty rows from the public `Profile` tab, while `GET /api/v1/profile/website` returns only the website-supported fields. Controllers and services pass failures to the shared error middleware using typed HTTP errors. Middleware logs request IDs, duration, and status, and formats missing-route and unexpected-error responses. Keep the API token server-side and private data out of the public Sheet tab.
 
 ## Data and request flows
 
@@ -36,7 +36,7 @@ Routes map API paths to controllers; controllers shape successful HTTP responses
 
 - React, TypeScript, Vite, and Tailwind CSS for the frontend.
 - Node.js, TypeScript, and Express 5 for the backend.
-- Google Apps Script web app returning only public Google Sheets values as JSON.
+- Google Apps Script web app returning public Google Sheets values as JSON after validating a backend-only API token.
 - GitHub public API for repository discovery and project content.
 - No separate database in the first version; Express serves the frontend build and API together.
 

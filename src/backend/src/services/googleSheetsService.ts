@@ -3,6 +3,14 @@ import { parsePublicProfile, type PublicProfile } from "../models/profileModel.j
 
 const PROFILE_UNAVAILABLE = "Profile data is unavailable.";
 
+function getApiToken(): string {
+  const token = process.env.API_TOKEN?.trim();
+  if (!token) {
+    throw new HttpError(503, "PROFILE_UNAVAILABLE", PROFILE_UNAVAILABLE);
+  }
+  return token;
+}
+
 function isSheetRow(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((cell) => typeof cell === "string");
 }
@@ -25,9 +33,12 @@ function getWebAppUrl(): URL {
 }
 
 async function fetchProfileRows(): Promise<string[][]> {
+  const url = getWebAppUrl();
+  url.searchParams.set("token", getApiToken());
+
   let response: Response;
   try {
-    response = await fetch(getWebAppUrl(), {
+    response = await fetch(url, {
       headers: { Accept: "application/json" },
     });
   } catch (cause) {
